@@ -1,0 +1,597 @@
+{
+  "data": {
+    "structureChanged": false,
+    "updateTime": 1796120000,
+    "devices": [
+      {
+        "creationTime": 1796119601,
+        "creatorId": 4,
+        "customIcons": {},
+        "deviceType": "text",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1262323849,
+        "hasHistory": false,
+        "id": "InfoWidget_4_Int",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dear Expert User",
+          "text": "<center>If you still want to use ExpertUI please go, after you are successfully logged in, to <br><strong> Menu > Devices > Manage with ExpertUI </strong> <br> or call <br><strong> http://MYRASP:8083/expert </strong><br> in your browser. <br> <br>You could hide or remove this widget in menu <br><strong>Apps > Active Tab</strong>. </center>",
+          "icon": "app/img/logo-z-wave-z-only.png"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119601
+      },
+      {
+        "creationTime": 1796119601,
+        "creatorId": 9,
+        "customIcons": {},
+        "deviceType": "text",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1257706244,
+        "hasHistory": false,
+        "id": "InfoWidget_9_Int",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Cloud Backup Instructions",
+          "text": "<center>Cloud backup is conveniently saving up to 3 backup files on our server (using SSL encryption).<br>By default, an automatic backup is created every month on 28 at 23:59.<br>If you don’t like to see your backup file on our server, just deactivate this service or change the interval.</br>To change the settings, please click on<br><strong>Menu > Management > Backup & Restore.</strong><br><br>You could hide or remove this widget in<br><strong>Menu >Apps > Active Tab</strong>.</center>",
+          "icon": "app/img/icon_cloudbackup.png"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119601
+      },
+      {
+        "creationTime": 1796119601,
+        "creatorId": 6,
+        "customIcons": {},
+        "deviceType": "battery",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -592588979,
+        "hasHistory": false,
+        "id": "BatteryPolling_6",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "probeTitle": "Battery",
+          "scaleTitle": "%",
+          "title": "Battery Polling",
+          "icon": "battery"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119601
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 14,
+        "customIcons": {},
+        "deviceType": "switchBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838588,
+        "hasHistory": false,
+        "id": "DummyDevice_14",
+        "location": 1,
+        "locationName": "Living room",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy switchBinary",
+          "icon": "switch",
+          "level": "off"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0,
+          "room": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "switch",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119993
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 15,
+        "customIcons": {},
+        "deviceType": "switchMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838587,
+        "hasHistory": false,
+        "id": "DummyDevice_15",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy switchMultilevel",
+          "icon": "multilevel",
+          "level": 42
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119641
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 16,
+        "customIcons": {},
+        "deviceType": "doorlock",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838586,
+        "hasHistory": false,
+        "id": "DummyDevice_16",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy doorlock",
+          "icon": "door",
+          "level": "open"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119641
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 17,
+        "customIcons": {},
+        "deviceType": "switchMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838585,
+        "hasHistory": false,
+        "id": "DummyDevice_17",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy switchMultilevelMotor",
+          "icon": "blinds",
+          "level": 30
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "motor",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796120000
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 18,
+        "customIcons": {},
+        "deviceType": "switchBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838584,
+        "hasHistory": false,
+        "id": "DummyDevice_18",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy switchBinarySiren",
+          "icon": "siren",
+          "level": "off"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "siren",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119630
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 19,
+        "customIcons": {},
+        "deviceType": "switchBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1669838583,
+        "hasHistory": false,
+        "id": "DummyDevice_19",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "title": "Dummy switchBinaryValve",
+          "icon": "valve",
+          "level": "off"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "valve",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119630
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 20,
+        "customIcons": {},
+        "deviceType": "sensorBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1002757301,
+        "hasHistory": false,
+        "id": "Code_Device_sensorBinary_20",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "door",
+          "level": "off",
+          "scaleTitle": "",
+          "title": "Code door"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "door-window",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119990
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 21,
+        "customIcons": {},
+        "deviceType": "sensorBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1002757300,
+        "hasHistory": false,
+        "id": "Code_Device_sensorBinary_21",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "motion",
+          "level": "off",
+          "scaleTitle": "",
+          "title": "Code motion"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "motion",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119990
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 22,
+        "customIcons": {},
+        "deviceType": "sensorBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1002757299,
+        "hasHistory": false,
+        "id": "Code_Device_sensorBinary_22",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "flood",
+          "level": "off",
+          "scaleTitle": "",
+          "title": "Code flood"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "flood",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119990
+      },
+      {
+        "creationTime": 1796119630,
+        "creatorId": 23,
+        "customIcons": {},
+        "deviceType": "sensorBinary",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -1002757298,
+        "hasHistory": false,
+        "id": "Code_Device_sensorBinary_23",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "smoke",
+          "level": "off",
+          "scaleTitle": "",
+          "title": "Code smoke"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "smoke",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119991
+      },
+      {
+        "creationTime": 1796119631,
+        "creatorId": 24,
+        "customIcons": {},
+        "deviceType": "sensorMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -345592411,
+        "hasHistory": false,
+        "id": "Code_Device_sensorMultilevel_24",
+        "location": 1,
+        "locationName": "Living room",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "temperature",
+          "level": 21.5,
+          "scaleTitle": "°C",
+          "title": "Code temperature"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0,
+          "room": 1
+        },
+        "permanently_hidden": false,
+        "probeType": "temperature",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119993
+      },
+      {
+        "creationTime": 1796119631,
+        "creatorId": 25,
+        "customIcons": {},
+        "deviceType": "sensorMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -345592410,
+        "hasHistory": false,
+        "id": "Code_Device_sensorMultilevel_25",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "humidity",
+          "level": 21.5,
+          "scaleTitle": "°C",
+          "title": "Code humidity"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "humidity",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119991
+      },
+      {
+        "creationTime": 1796119631,
+        "creatorId": 26,
+        "customIcons": {},
+        "deviceType": "sensorMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -345592409,
+        "hasHistory": false,
+        "id": "Code_Device_sensorMultilevel_26",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "luminosity",
+          "level": 21.5,
+          "scaleTitle": "°C",
+          "title": "Code luminosity"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "luminosity",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119991
+      },
+      {
+        "creationTime": 1796119631,
+        "creatorId": 27,
+        "customIcons": {},
+        "deviceType": "sensorMultilevel",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": -345592408,
+        "hasHistory": false,
+        "id": "Code_Device_sensorMultilevel_27",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "energy",
+          "level": 21.5,
+          "scaleTitle": "°C",
+          "title": "Code energy"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "energy",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119991
+      },
+      {
+        "creationTime": 1796119631,
+        "creatorId": 28,
+        "customIcons": {},
+        "deviceType": "toggleButton",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": 614396968,
+        "hasHistory": false,
+        "id": "Code_Device_toggleButton_28",
+        "location": 0,
+        "locationName": "globalRoom",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "icon": "gesture",
+          "level": "on",
+          "scaleTitle": "",
+          "title": "Code button"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119631
+      },
+      {
+        "creationTime": 1796119641,
+        "creatorId": 29,
+        "customIcons": {},
+        "deviceType": "thermostat",
+        "firmware": "v5.0.1-185-gef18db78",
+        "h": 83401241,
+        "hasHistory": false,
+        "id": "ThermostatDevice_29",
+        "location": 1,
+        "locationName": "Living room",
+        "manufacturer": "Z-Wave.Me",
+        "metrics": {
+          "scaleTitle": "°C",
+          "level": 18,
+          "min": 5,
+          "max": 40,
+          "icon": "thermostat",
+          "title": "Thermostat"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0,
+          "room": 2
+        },
+        "permanently_hidden": false,
+        "probeType": "thermostat_set_point",
+        "product": "Virtual device",
+        "tags": [],
+        "technology": "Virtual",
+        "visibility": true,
+        "updateTime": 1796119993
+      }
+    ]
+  },
+  "code": 200,
+  "message": "200 OK",
+  "error": null
+}

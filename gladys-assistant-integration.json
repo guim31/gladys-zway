@@ -1,177 +1,535 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Z-Way",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Z-Wave devices of your Z-Way controller (RaZberry, UZB, Z-Station), in local.",
+    "fr": "Appareils Z-Wave de votre contrôleur Z-Way (RaZberry, UZB, Z-Station), en local.",
+    "de": "Z-Wave-Geräte deines Z-Way-Controllers (RaZberry, UZB, Z-Station), lokal.",
+    "es": "Dispositivos Z-Wave de su controlador Z-Way (RaZberry, UZB, Z-Station), en local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-zway:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-zway/main/cover.png",
+  "categories": ["protocols"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Z-Way server",
+        "fr": "Votre serveur Z-Way",
+        "de": "Dein Z-Way-Server",
+        "es": "Su servidor Z-Way"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "For a Z-Wave network kept on Z-Way (Z-Wave.Me). The integration reads Z-Way through its local API, with a user and password or a token.",
+        "fr": "Pour un réseau Z-Wave gardé sur Z-Way (Z-Wave.Me). L'intégration lit Z-Way par son API locale, avec un utilisateur et un mot de passe, ou un jeton.",
+        "de": "Für ein Z-Wave-Netz, das auf Z-Way (Z-Wave.Me) bleibt. Die Integration liest Z-Way über seine lokale API, mit Benutzer und Passwort oder einem Token.",
+        "es": "Para una red Z-Wave que se queda en Z-Way (Z-Wave.Me). La integración lee Z-Way a través de su API local, con un usuario y una contraseña, o un token."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-zway#readme",
+          "label": {
+            "en": "Integration documentation",
+            "fr": "Documentation de l'intégration",
+            "de": "Dokumentation der Integration",
+            "es": "Documentación de la integración"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Z-Way address",
+        "fr": "Adresse de Z-Way",
+        "de": "Adresse von Z-Way",
+        "es": "Dirección de Z-Way"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "IP address or name of the Z-Way server; port 8083 when none is given.",
+        "fr": "Adresse IP ou nom du serveur Z-Way ; port 8083 si aucun n'est indiqué.",
+        "de": "IP-Adresse oder Name des Z-Way-Servers; Port 8083, wenn keiner angegeben ist.",
+        "es": "Dirección IP o nombre del servidor Z-Way; puerto 8083 si no se indica ninguno."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.20",
+        "fr": "ex. 192.168.1.20",
+        "de": "z. B. 192.168.1.20",
+        "es": "p. ej. 192.168.1.20"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": ""
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "User",
+        "fr": "Utilisateur",
+        "de": "Benutzer",
+        "es": "Usuario"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "A Z-Way user who sees the devices (admin by default).",
+        "fr": "Un utilisateur de Z-Way qui voit les appareils (admin par défaut).",
+        "de": "Ein Z-Way-Benutzer, der die Geräte sieht (standardmäßig admin).",
+        "es": "Un usuario de Z-Way que ve los dispositivos (admin por defecto)."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "admin"
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
+      "description": {
+        "en": "Password of this user. Not needed with a token.",
+        "fr": "Mot de passe de cet utilisateur. Inutile avec un jeton.",
+        "de": "Passwort dieses Benutzers. Mit einem Token nicht nötig.",
+        "es": "Contraseña de este usuario. No es necesaria con un token."
+      },
+      "required": false
+    },
+    {
+      "key": "token",
+      "type": "secret",
+      "label": {
+        "en": "Token (optional)",
+        "fr": "Jeton (facultatif)",
+        "de": "Token (optional)",
+        "es": "Token (opcional)"
+      },
+      "description": {
+        "en": "A token of the Z-Way interface (user settings, Tokens), used instead of the user and password.",
+        "fr": "Un jeton de l'interface de Z-Way (réglages de l'utilisateur, Jetons), utilisé à la place de l'utilisateur et du mot de passe.",
+        "de": "Ein Token aus der Z-Way-Oberfläche (Benutzereinstellungen, Tokens), statt Benutzer und Passwort.",
+        "es": "Un token de la interfaz de Z-Way (ajustes del usuario, Tokens), usado en lugar del usuario y la contraseña."
+      },
+      "required": false
+    },
+    {
+      "key": "poll_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often Z-Way is asked for the devices that changed.",
+        "fr": "Fréquence à laquelle Z-Way est interrogé sur les appareils qui ont changé.",
+        "de": "Wie oft Z-Way nach den geänderten Geräten gefragt wird.",
+        "es": "Con qué frecuencia se pregunta a Z-Way por los dispositivos que han cambiado."
+      },
+      "required": false,
+      "default": "5",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "2",
+          "label": {
+            "en": "2 seconds",
+            "fr": "2 secondes",
+            "de": "2 Sekunden",
+            "es": "2 segundos"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "5 seconds",
+            "fr": "5 secondes",
+            "de": "5 Sekunden",
+            "es": "5 segundos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 seconds",
+            "fr": "10 secondes",
+            "de": "10 Sekunden",
+            "es": "10 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 seconds",
+            "fr": "60 secondes",
+            "de": "60 Sekunden",
+            "es": "60 segundos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "lock_control",
+      "type": "boolean",
+      "label": {
+        "en": "Control door locks from Gladys",
+        "fr": "Commander les serrures depuis Gladys",
+        "de": "Türschlösser von Gladys aus steuern",
+        "es": "Controlar las cerraduras desde Gladys"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Off: door locks are shown, but cannot be opened or locked from Gladys, its scenes or a voice assistant.",
+        "fr": "Désactivé : les serrures sont affichées, mais ne s'ouvrent ni ne se verrouillent depuis Gladys, ses scènes ou un assistant vocal.",
+        "de": "Aus: Türschlösser werden angezeigt, lassen sich aber nicht von Gladys, ihren Szenen oder einem Sprachassistenten öffnen oder verriegeln.",
+        "es": "Desactivado: las cerraduras se muestran, pero no se abren ni se bloquean desde Gladys, sus escenas o un asistente de voz."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the feature names",
+        "fr": "Langue des noms de fonctionnalités",
+        "de": "Sprache der Funktionsnamen",
+        "es": "Idioma de los nombres de las funciones"
+      },
+      "description": {
+        "en": "Used for the names of new devices and for the messages of the integration.",
+        "fr": "Utilisée pour les noms des nouveaux appareils et les messages de l'intégration.",
+        "de": "Für die Namen neuer Geräte und die Meldungen der Integration.",
+        "es": "Se usa para los nombres de los nuevos dispositivos y los mensajes de la integración."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "button_pressed",
+      "label": {
+        "en": "Z-Way button pressed",
+        "fr": "Bouton Z-Way appuyé",
+        "de": "Z-Way-Taste gedrückt",
+        "es": "Botón de Z-Way pulsado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Z-Wave remote or wall controller sent a command. Z-Way reports changes only: the same command twice in a row counts once.",
+        "fr": "Une télécommande ou un interrupteur mural Z-Wave a envoyé une commande. Z-Way ne signale que les changements : la même commande deux fois de suite compte une fois.",
+        "de": "Eine Z-Wave-Fernbedienung oder ein Wandschalter hat einen Befehl gesendet. Z-Way meldet nur Änderungen: Derselbe Befehl zweimal hintereinander zählt einmal.",
+        "es": "Un mando o un interruptor de pared Z-Wave ha enviado una orden. Z-Way solo informa de los cambios: la misma orden dos veces seguidas cuenta una vez."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Remote",
+            "fr": "Télécommande",
+            "de": "Fernbedienung",
+            "es": "Mando"
+          }
         },
         {
-          "key": "target",
+          "key": "command",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Orden"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "Ein",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "upstart",
+              "label": {
+                "en": "Hold up",
+                "fr": "Maintien vers le haut",
+                "de": "Nach oben halten",
+                "es": "Mantener arriba"
+              }
+            },
+            {
+              "value": "upstop",
+              "label": {
+                "en": "Release up",
+                "fr": "Relâchement en haut",
+                "de": "Oben loslassen",
+                "es": "Soltar arriba"
+              }
+            },
+            {
+              "value": "downstart",
+              "label": {
+                "en": "Hold down",
+                "fr": "Maintien vers le bas",
+                "de": "Nach unten halten",
+                "es": "Mantener abajo"
+              }
+            },
+            {
+              "value": "downstop",
+              "label": {
+                "en": "Release down",
+                "fr": "Relâchement en bas",
+                "de": "Unten loslassen",
+                "es": "Soltar abajo"
+              }
+            },
+            {
+              "value": "press",
+              "label": {
+                "en": "Press",
+                "fr": "Appui",
+                "de": "Druck",
+                "es": "Pulsación"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "en": "Hold",
+                "fr": "Maintien",
+                "de": "Halten",
+                "es": "Mantener"
+              }
+            },
+            {
+              "value": "release",
+              "label": {
+                "en": "Release",
+                "fr": "Relâchement",
+                "de": "Loslassen",
+                "es": "Soltar"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "device_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "command",
+          "type": "string",
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Orden"
+          }
+        },
+        {
+          "key": "button",
+          "type": "number",
+          "label": {
+            "en": "Button number",
+            "fr": "Numéro du bouton",
+            "de": "Tastennummer",
+            "es": "Número del botón"
+          }
+        },
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Number of presses",
+            "fr": "Nombre d'appuis",
+            "de": "Anzahl der Drücke",
+            "es": "Número de pulsaciones"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "activate_scene",
+      "label": {
+        "en": "Activate a Z-Way scene",
+        "fr": "Activer une scène Z-Way",
+        "de": "Z-Way-Szene aktivieren",
+        "es": "Activar una escena de Z-Way"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Activate a scene of Z-Way by its name, even one not added to Gladys.",
+        "fr": "Active une scène de Z-Way par son nom, même non ajoutée à Gladys.",
+        "de": "Aktiviert eine Z-Way-Szene über ihren Namen, auch eine, die nicht zu Gladys hinzugefügt ist.",
+        "es": "Activa una escena de Z-Way por su nombre, aunque no esté añadida a Gladys."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "scene",
+          "type": "string",
+          "label": {
+            "en": "Scene name in Z-Way",
+            "fr": "Nom de la scène dans Z-Way",
+            "de": "Name der Szene in Z-Way",
+            "es": "Nombre de la escena en Z-Way"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "scene",
+          "type": "string",
+          "label": {
+            "en": "Scene activated",
+            "fr": "Scène activée",
+            "de": "Aktivierte Szene",
+            "es": "Escena activada"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "zway_status",
+      "label": {
+        "en": "Z-Way",
+        "fr": "Z-Way",
+        "de": "Z-Way",
+        "es": "Z-Way"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Failed devices, low batteries, open doors and buttons for your Z-Way scenes.",
+        "fr": "Appareils en échec, piles faibles, ouvertures et boutons pour vos scènes Z-Way.",
+        "de": "Ausgefallene Geräte, schwache Batterien, offene Türen und Tasten für deine Z-Way-Szenen.",
+        "es": "Dispositivos con fallo, baterías bajas, aperturas y botones para sus escenas de Z-Way."
+      },
+      "icon": "radio",
+      "action_timeout_seconds": 20,
+      "settings": [
+        {
+          "key": "show_counts",
+          "type": "boolean",
+          "label": {
+            "en": "Show the counts",
+            "fr": "Afficher les décomptes",
+            "de": "Zählungen anzeigen",
+            "es": "Mostrar los recuentos"
+          },
+          "default": true
+        },
+        {
+          "key": "scenes",
+          "type": "string",
+          "label": {
+            "en": "Scene buttons",
+            "fr": "Boutons de scène",
+            "de": "Szenentasten",
+            "es": "Botones de escena"
+          },
+          "description": {
+            "en": "Up to four Z-Way scene names, separated by commas.",
+            "fr": "Jusqu'à quatre noms de scènes Z-Way, séparés par des virgules.",
+            "de": "Bis zu vier Z-Way-Szenennamen, durch Kommas getrennt.",
+            "es": "Hasta cuatro nombres de escenas de Z-Way, separados por comas."
+          },
+          "placeholder": {
+            "en": "e.g. Leaving, Night",
+            "fr": "ex. Départ, Nuit",
+            "de": "z. B. Weggehen, Nacht",
+            "es": "p. ej. Salida, Noche"
+          }
+        }
+      ]
     }
   ]
 }
