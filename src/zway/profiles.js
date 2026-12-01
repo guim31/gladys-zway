@@ -248,7 +248,7 @@ function sensorMultilevelFeature(probe, metrics) {
     if (/(^|_)voltage$/.test(probe)) return 'V';
     if (/(^|_)ampere$|^current$/.test(probe)) return 'A';
     // Kilovolt-ampere (hours), power factor...: no Gladys type here.
-    if (/^meterElectric_/.test(probe)) return null;
+    if (/^meterelectric_/.test(probe)) return null;
     if (probe === 'energy') return scale;
     return null;
   })();
