@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 
 - The Z-Wave devices of a Z-Way server (Z-Wave.Me) in Gladys, read locally
@@ -29,4 +31,5 @@ the notes of the version's GitHub Release.
   up to four Z-Way scene buttons.
 - Texts and documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-zway/commits/main
+[Unreleased]: https://github.com/guim31/gladys-zway/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-zway/releases/tag/v1.0.0
