@@ -83,9 +83,18 @@ export function pressOf(raw, before = {}) {
   let command;
   let button = 0;
   let count = 1;
+  const changed = (...keys) => keys.some((key) => metrics[key] !== before[key]);
   if (raw?.deviceType === 'switchControl') {
-    command = metrics.change && metrics.change !== before.change ? metrics.change : metrics.level;
+    // Another metric (isFailed, title...) also moves updateTime: not a press.
+    if (metrics.change && changed('change')) {
+      command = metrics.change;
+    } else if (changed('level')) {
+      command = metrics.level;
+    }
   } else if (raw?.deviceType === 'sensorDiscrete') {
+    if (!changed('state', 'currentScene', 'cnt', 'level')) {
+      return null;
+    }
     command = metrics.state;
     button = num(Number(metrics.currentScene)) ?? 0;
     count = Math.max(1, num(Number(metrics.cnt)) ?? 1);
@@ -131,7 +140,7 @@ const SENSOR_BINARY = [
   },
   { match: /motion|burglar/, name: 'motion', category: 'motion-sensor' },
   { match: /flood|water/, name: 'leak', category: 'leak-sensor' },
-  { match: /smoke|heat/, name: 'smoke', category: 'smoke-sensor' },
+  { match: /smoke/, name: 'smoke', category: 'smoke-sensor' },
   { match: /(^|_)co$|alarm_co\b/, name: 'co', category: 'co-sensor' },
   { match: /tamper/, name: 'tamper', category: 'tamper' },
 ];
@@ -234,11 +243,13 @@ function sensorMultilevelFeature(probe, metrics) {
   // Electricity: the probe (meterElectric_watt...) or, for the generic
   // "energy" probe of the virtual devices, the scale.
   const electric = (() => {
-    if (/watt$|_power$/.test(probe) && !/hour/.test(probe)) return 'W';
-    if (/kilowatt_hour/.test(probe)) return 'kWh';
-    if (/voltage/.test(probe)) return 'V';
-    if (/ampere/.test(probe)) return 'A';
-    if (/energy|meterElectric/.test(probe)) return scale;
+    if (/(^|_)watt$|^power$/.test(probe)) return 'W';
+    if (/(^|_)kilowatt_hour$/.test(probe)) return 'kWh';
+    if (/(^|_)voltage$/.test(probe)) return 'V';
+    if (/(^|_)ampere$|^current$/.test(probe)) return 'A';
+    // Kilovolt-ampere (hours), power factor...: no Gladys type here.
+    if (/^meterElectric_/.test(probe)) return null;
+    if (probe === 'energy') return scale;
     return null;
   })();
   const ELECTRIC = {

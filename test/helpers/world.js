@@ -82,3 +82,4 @@ export async function create(world, ids) {
 }
 
 export { FakeZway };
+export { ZWAVE_DEVICES } from './fakeZway.js';

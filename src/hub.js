@@ -151,9 +151,23 @@ export class ZwayHub {
       this.raw.clear();
       this.pressSeen.clear();
     }
+    try {
+      await this.freshDiscovery();
+    } finally {
+      // Even after a failure (Gladys refusing the devices...): the next
+      // readings try again.
+      this.schedulePoll();
+    }
+  }
+
+  /**
+   * Discover again, after the reading in progress if any: that one may have
+   * been built with the previous configuration (a door lock still controllable).
+   */
+  async freshDiscovery() {
+    await this.cycling?.catch(() => {});
     this.discovered = false;
     await this.cycle();
-    this.schedulePoll();
   }
 
   async stop() {
@@ -275,10 +289,6 @@ export class ZwayHub {
         features: new Map(profile.features.map((spec) => [ids.feature(spec.key), spec])),
       });
       devices.push(payload);
-      if (profile.press && !this.pressSeen.has(raw.id)) {
-        // An old press never fires a scene.
-        this.pressSeen.set(raw.id, { at: raw.updateTime ?? 0, metrics: raw.metrics ?? {} });
-      }
     }
     devices.sort((a, b) => a.name.localeCompare(b.name));
     this.known = known;
@@ -298,15 +308,23 @@ export class ZwayHub {
       await this.publishNoServer();
       return;
     }
-    this.discovered = false;
-    await this.cycle();
+    await this.freshDiscovery();
     if (this.error) {
       // The Discovery tab shows the reason.
       throw new Error(pick(ERROR_TEXT[this.error.kind] ?? ERROR_TEXT.api, this.config.language));
     }
   }
 
-  /** The user added a device: Gladys dropped what was sent before, send it again. */
+  /** A device deleted in Gladys: its transport badge is sent again if it comes back. */
+  forgetDevice(device) {
+    this.transports.delete(device.external_id);
+    this.gladys.requestWidgetRefresh(WIDGET_KEY);
+  }
+
+  /**
+   * The user added (or updated) a device: Gladys dropped what was sent
+   * before, send it again.
+   */
   async onDeviceCreated(device) {
     const entry = this.known.get(device.external_id);
     if (!entry) {
@@ -383,9 +401,7 @@ export class ZwayHub {
     const ids = new Set(devices.map((raw) => raw.id));
     const created = this.createdDevices().filter((entry) => ids.has(entry.id) && entry.raw);
     await this.publishStates(created);
-    if (presses) {
-      await this.firePresses(created);
-    }
+    await this.trackPresses(devices, { fire: presses });
     await this.publishTransports();
     this.refreshWidgetIfChanged();
   }
@@ -450,19 +466,25 @@ export class ZwayHub {
 
   /**
    * A press is a newer `updateTime` on a remote (switchControl, or a Central
-   * Scene sensorDiscrete): never at the first reading.
+   * Scene sensorDiscrete) whose press metrics changed (pressOf). Every remote
+   * read is remembered, added to Gladys or not, so an old press is never
+   * replayed: only the presses of a short reading of added remotes fire.
    */
-  async firePresses(created) {
-    for (const { gladysDevice, profile, raw, features } of created) {
-      if (!profile.press) {
+  async trackPresses(devices, { fire }) {
+    const created = new Map(this.createdDevices().map((entry) => [entry.id, entry]));
+    for (const raw of devices) {
+      const entry = this.known.get(deviceIds(this.gladys, raw.id).device);
+      if (!entry?.profile.press) {
         continue;
       }
       const at = Number(raw.updateTime) || 0;
       const previous = this.pressSeen.get(raw.id);
-      this.pressSeen.set(raw.id, { at, metrics: raw.metrics ?? {} });
-      if (!previous || at <= previous.at) {
+      this.pressSeen.set(raw.id, { at, metrics: { ...raw.metrics } });
+      const target = created.get(raw.id);
+      if (!fire || !target || !previous || at <= previous.at) {
         continue;
       }
+      const { gladysDevice, features } = target;
       const press = pressOf(raw, previous.metrics);
       if (!press) {
         logger.debug(`${raw.id}: change without a known press ignored`);
@@ -617,6 +639,10 @@ export class ZwayHub {
     if (!spec.write) {
       throw new Error(pick(ACTION_TEXT.readOnly, language));
     }
+    if (entry.profile.kind === 'lock' && !this.config.lockControl) {
+      // Defense in depth: a device published before the option was turned off.
+      throw new Error(pick(ACTION_TEXT.readOnly, language));
+    }
     const { command, params } = spec.write(value);
     try {
       await client.command(entry.id, command, params);
@@ -676,8 +702,7 @@ export class ZwayHub {
     if (!this.client) {
       throw new ActionFailure(this.connectionStatus().message);
     }
-    this.discovered = false;
-    await this.cycle();
+    await this.freshDiscovery();
     if (this.error) {
       throw new ActionFailure(ERROR_TEXT[this.error.kind] ?? ERROR_TEXT.api);
     }

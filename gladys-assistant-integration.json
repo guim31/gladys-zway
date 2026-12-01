@@ -280,10 +280,10 @@
         "es": "Botón de Z-Way pulsado"
       },
       "description": {
-        "en": "A Z-Wave remote or wall controller sent a command. The same command twice in a row counts once: Z-Way reports changes only.",
-        "fr": "Une télécommande ou un interrupteur mural Z-Wave a envoyé une commande. La même commande deux fois de suite compte une fois : Z-Way ne signale que les changements.",
-        "de": "Eine Z-Wave-Fernbedienung oder ein Wandschalter hat einen Befehl gesendet. Derselbe Befehl zweimal hintereinander zählt einmal: Z-Way meldet nur Änderungen.",
-        "es": "Un mando o un interruptor de pared Z-Wave ha enviado una orden. La misma orden dos veces seguidas cuenta una vez: Z-Way solo informa de los cambios."
+        "en": "A Z-Wave remote or wall controller sent a command. Z-Way reports changes only: the same command twice in a row counts once.",
+        "fr": "Une télécommande ou un interrupteur mural Z-Wave a envoyé une commande. Z-Way ne signale que les changements : la même commande deux fois de suite compte une fois.",
+        "de": "Eine Z-Wave-Fernbedienung oder ein Wandschalter hat einen Befehl gesendet. Z-Way meldet nur Änderungen: Derselbe Befehl zweimal hintereinander zählt einmal.",
+        "es": "Un mando o un interruptor de pared Z-Wave ha enviado una orden. Z-Way solo informa de los cambios: la misma orden dos veces seguidas cuenta una vez."
       },
       "fields": [
         {

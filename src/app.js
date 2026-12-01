@@ -6,7 +6,7 @@
 
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig } from './config.js';
-import { WIDGET_KEY, ZwayHub } from './hub.js';
+import { ZwayHub } from './hub.js';
 import { SCENE_ACTIONS } from './scenes.js';
 import { INIT_FAILED } from './texts.js';
 import { WIDGETS } from './widgets.js';
@@ -68,8 +68,11 @@ export function registerHandlers(gladys, options = {}) {
 
   gladys.onDeviceCreated(whenReady((device) => hub.onDeviceCreated(device)));
 
+  // The SDK forgets the states sent for an updated device: send them again.
+  gladys.onDeviceUpdated(whenReady((device) => hub.onDeviceCreated(device)));
+
   // The widget counts the devices added to Gladys.
-  gladys.onDeviceDeleted(() => gladys.requestWidgetRefresh(WIDGET_KEY));
+  gladys.onDeviceDeleted((device) => hub.forgetDevice(device));
 
   gladys.onConfigUpdated(
     whenReady(async (newConfig) => {

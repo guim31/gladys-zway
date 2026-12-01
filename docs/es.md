@@ -30,7 +30,8 @@ Z-Wave.Me.
   cambiado (5 segundos por defecto). Una lectura solo pide lo que ha cambiado desde la anterior: unos
   cientos de bytes cuando nada se ha movido.
 - **Controlar las cerraduras desde Gladys**: desactivado por defecto. Las cerraduras se muestran, pero no
-  se abren ni se bloquean desde Gladys, sus escenas o un asistente de voz.
+  se abren ni se bloquean desde Gladys, sus escenas o un asistente de voz. Tras activarlo, haga clic en
+  **Actualizar** en la cerradura en la pestaña Descubrimiento.
 - **Idioma de los nombres de las funciones**: los nombres de las funciones de los nuevos dispositivos y
   los mensajes de la integración.
 
@@ -120,8 +121,9 @@ Gladys y cuántas escenas de Z-Way, o por qué ha fallado.
 
 - Z-Way no envía nada por sí mismo: la integración lo lee al intervalo elegido, por lo que un cambio
   aparece dentro de ese plazo (una orden de Gladys se vuelve a leer tras unos 1,5 segundos).
-- Z-Way solo informa de los cambios: la misma orden de un mando dos veces seguidas cuenta una vez, y dos
-  pulsaciones en el mismo segundo cuentan como una.
+- Z-Way solo informa de los cambios, y la integración ve el último estado en cada lectura: la misma orden
+  de un mando dos veces seguidas cuenta una vez, y de varias pulsaciones entre dos lecturas solo la última
+  activa el disparador. Un intervalo de actualización corto ayuda.
 - Una persiana no informa de su movimiento: Gladys recibe su posición, no «abriendo» o «cerrando».
 - Los modos de los termostatos de Z-Way, los modos de ahorro de energía, la temperatura de color y otras
   sondas aún no se leen.

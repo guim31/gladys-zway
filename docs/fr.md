@@ -30,7 +30,8 @@ avec Z-Wave.Me.
   changé (5 secondes par défaut). Une lecture ne demande que ce qui a changé depuis la précédente : quelques
   centaines d'octets quand rien n'a bougé.
 - **Commander les serrures depuis Gladys** : désactivé par défaut. Les serrures sont alors affichées, mais
-  ne s'ouvrent ni ne se verrouillent depuis Gladys, ses scènes ou un assistant vocal.
+  ne s'ouvrent ni ne se verrouillent depuis Gladys, ses scènes ou un assistant vocal. Après l'avoir
+  activé, cliquez sur **Mettre à jour** sur la serrure dans l'onglet Découverte.
 - **Langue des noms de fonctionnalités** : les noms des fonctionnalités des nouveaux appareils et les
   messages de l'intégration.
 
@@ -121,8 +122,9 @@ combien de scènes Z-Way, ou pourquoi elle a échoué.
 
 - Z-Way ne pousse rien : l'intégration le lit à l'intervalle choisi, un changement s'affiche donc dans ce
   délai (une commande de Gladys est relue après 1,5 seconde environ).
-- Z-Way ne signale que les changements : la même commande d'une télécommande deux fois de suite ne compte
-  qu'une fois, et deux appuis dans la même seconde n'en font qu'un.
+- Z-Way ne signale que les changements, et l'intégration voit le dernier état à chaque lecture : la même
+  commande d'une télécommande deux fois de suite ne compte qu'une fois, et de plusieurs appuis entre deux
+  lectures seul le dernier déclenche. Un intervalle de rafraîchissement court aide.
 - Un volet ne signale pas son mouvement : Gladys reçoit sa position, pas « en ouverture » ou « en
   fermeture ».
 - Les modes des thermostats Z-Way, les modes d'économie d'énergie, la température de couleur et les autres

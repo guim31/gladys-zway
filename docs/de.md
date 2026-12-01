@@ -31,7 +31,8 @@ Z-Wave.Me verbunden.
   5 Sekunden). Eine Abfrage holt nur, was sich seit der vorigen geändert hat: ein paar hundert Bytes, wenn
   sich nichts bewegt hat.
 - **Türschlösser von Gladys aus steuern**: standardmäßig aus. Türschlösser werden dann angezeigt, lassen
-  sich aber nicht von Gladys, ihren Szenen oder einem Sprachassistenten öffnen oder verriegeln.
+  sich aber nicht von Gladys, ihren Szenen oder einem Sprachassistenten öffnen oder verriegeln. Klicke
+  nach dem Einschalten im Tab Entdeckung beim Schloss auf **Aktualisieren**.
 - **Sprache der Funktionsnamen**: die Namen der Funktionen neuer Geräte und die Meldungen der Integration.
 
 Öffne dann den Tab **Entdeckung** der Integration und füge die gewünschten Geräte hinzu.
@@ -119,8 +120,9 @@ wie viele Z-Way-Szenen, oder warum es fehlgeschlagen ist.
 
 - Z-Way schickt nichts von sich aus: Die Integration liest es im gewählten Intervall, eine Änderung
   erscheint also innerhalb dieser Zeit (ein Befehl von Gladys wird nach etwa 1,5 Sekunden zurückgelesen).
-- Z-Way meldet nur Änderungen: Derselbe Befehl einer Fernbedienung zweimal hintereinander zählt einmal,
-  und zwei Drücke in derselben Sekunde zählen als einer.
+- Z-Way meldet nur Änderungen, und die Integration sieht bei jeder Abfrage den letzten Zustand: Derselbe
+  Befehl einer Fernbedienung zweimal hintereinander zählt einmal, und von mehreren Drücken zwischen zwei
+  Abfragen löst nur der letzte aus. Ein kurzes Aktualisierungsintervall hilft.
 - Ein Rollladen meldet seine Bewegung nicht: Gladys bekommt seine Position, nicht „öffnet“ oder
   „schließt“.
 - Thermostatmodi von Z-Way, Energiesparmodi, Farbtemperatur und andere Sonden werden noch nicht gelesen.

@@ -27,7 +27,8 @@ virtual devices of its apps, but without a Z-Wave controller: tell us how it beh
 - **Refresh interval**: how often Z-Way is asked for the devices that changed (5 seconds by default). A
   reading asks only for what changed since the previous one: a few hundred bytes when nothing moved.
 - **Control door locks from Gladys**: off by default. Door locks are then shown but cannot be opened or
-  locked from Gladys, its scenes or a voice assistant.
+  locked from Gladys, its scenes or a voice assistant. After turning it on, click **Update** on the lock in
+  the Discovery tab.
 - **Language of the feature names**: the names of the features of new devices and the messages of the
   integration.
 
@@ -109,8 +110,9 @@ many Z-Way scenes, or why it failed.
 
 - No push from Z-Way: the integration reads it at the chosen interval, so a change shows within that delay
   (a command of Gladys is read back after about 1.5 seconds).
-- Z-Way reports changes only: the same command of a remote twice in a row counts once, and two
-  presses within one second count as one.
+- Z-Way reports changes only, and the integration sees the last state at each reading: the same command
+  of a remote twice in a row counts once, and of several presses between two readings only the last one
+  fires the trigger. A short refresh interval helps.
 - A shutter does not report its movement: Gladys gets its position, not "opening" or "closing".
 - Z-Way thermostat modes, energy-saving modes, color temperature and other probes are not read yet.
 - Only Z-Way on the local network: the remote access of Z-Wave.Me (find.z-wave.me) is not used.

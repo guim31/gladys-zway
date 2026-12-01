@@ -10,6 +10,7 @@ import { OPENING } from '../src/zway/profiles.js';
 import {
   DEFAULT_TEST_CONFIG,
   FakeZway,
+  ZWAVE_DEVICES,
   create,
   createAll,
   createWorld,
@@ -326,4 +327,55 @@ test('failed devices are marked unreachable', async (t) => {
   );
   assert.equal(transports[idsOf(world, flood).device], 'unreachable');
   assert.equal(transports[idsOf(world, PLUG).device], 'local');
+});
+
+test('no phantom press: a rename, isFailed, or a press before the remote was added', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  // Pressed while not in Gladys yet, then added: the old press is not replayed.
+  world.zway.update(REMOTE, { level: 'off' });
+  await world.hub.cycle();
+  await create(world, [REMOTE, CENTRAL]);
+  await world.hub.cycle();
+  world.zway.update(REMOTE, { isFailed: true });
+  world.zway.update(CENTRAL, { title: 'Renamed' });
+  await world.hub.cycle();
+  assert.equal(world.fake.sceneEvents.length, 0);
+  world.zway.update(REMOTE, { level: 'on' });
+  await world.hub.cycle();
+  assert.equal(world.fake.sceneEvents.length, 1);
+});
+
+test('electricity probes without a Gladys type are left out', async (t) => {
+  const kvah = {
+    ...ZWAVE_DEVICES.find((device) => device.id === POWER),
+    id: 'ZWayVDev_zway_2-0-50-1',
+    probeType: 'meterElectric_kilovolt_ampere_hour',
+    metrics: { level: 3, scaleTitle: 'kVAh', title: 'kVAh' },
+  };
+  const world = await createWorld({ zway: new FakeZway({ devices: [...ZWAVE_DEVICES, kvah] }) });
+  t.after(() => world.app.stop());
+  assert.equal(discovered(world, kvah.id), undefined);
+});
+
+test('a lock published while controllable stays locked once the option is off', async (t) => {
+  const world = await createWorld({ config: { ...DEFAULT_TEST_CONFIG, lock_control: true } });
+  t.after(() => world.app.stop());
+  await create(world, [LOCK]);
+  const device = discovered(world, LOCK);
+  world.hub.config.lockControl = false; // as an in-flight reading would leave it
+  const ack = await world.fake.setValue(device, device.features[0], 0);
+  assert.equal(ack.success, false);
+  assert.equal(world.zway.commands.length, 0);
+});
+
+test('the reading timer is armed even when the first discovery fails', async (t) => {
+  const world = await createWorld({ connect: false, timers: true });
+  t.after(() => world.app.stop());
+  world.gladys.publishDiscoveredDevices = async () => {
+    throw new Error('HTTP 500');
+  };
+  await world.gladys.connect();
+  await world.app.ready;
+  assert.ok(world.hub.pollTimer, 'the timer runs');
 });
