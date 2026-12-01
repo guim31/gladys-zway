@@ -606,11 +606,11 @@
         "locationName": "Living room",
         "manufacturer": "Z-Wave.Me",
         "metrics": {
-          "icon": "switch",
-          "level": "on",
-          "title": "Wall Controller Button 1 (11.0.0.1)",
+          "title": "Wall Controller (11.0.0) Button",
           "change": "",
-          "isFailed": false
+          "isFailed": false,
+          "icon": "gesture",
+          "level": "on"
         },
         "order": {
           "rooms": 0,
@@ -815,6 +815,44 @@
         "technology": "Z-Wave",
         "visibility": true,
         "updateTime": 1796110026
+      },
+      {
+        "creationTime": 1796023600,
+        "creatorId": 1,
+        "customIcons": {},
+        "deviceType": "sensorDiscrete",
+        "h": 100027,
+        "hasHistory": false,
+        "id": "ZWayVDev_zway_16-0-91-DS",
+        "location": 1,
+        "locationName": "Living room",
+        "manufacturer": "Aeotec",
+        "metrics": {
+          "probeTitle": "Control",
+          "icon": "gesture",
+          "level": "20",
+          "state": "press",
+          "currentScene": 2,
+          "keyAttribute": 0,
+          "maxScenes": 4,
+          "cnt": 1,
+          "type": "B",
+          "discreteStates": {},
+          "isFailed": false,
+          "title": "WallMote Quad Control (16.0.91)"
+        },
+        "order": {
+          "rooms": 0,
+          "elements": 0,
+          "dashboard": 0
+        },
+        "permanently_hidden": false,
+        "probeType": "control",
+        "product": "WallMote Quad",
+        "tags": [],
+        "technology": "Z-Wave",
+        "visibility": true,
+        "updateTime": 1796110027
       }
     ]
   },

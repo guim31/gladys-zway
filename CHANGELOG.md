@@ -21,8 +21,9 @@ the notes of the version's GitHub Release.
 - Readings of only the devices that changed (`?since=`), every 2 to 60
   seconds, with the Z-Way room of each device as a hint.
 - Failed Z-Wave devices shown as unreachable.
-- Scene trigger "Z-Way button pressed": each press of a Z-Wave remote or wall
-  controller, and each Z-Way scene activated.
+- Scene trigger "Z-Way button pressed": the commands of Z-Wave remotes and
+  wall controllers (switchControl and Central Scene), with the button number
+  and the number of presses.
 - Scene action "Activate a Z-Way scene", by name.
 - Dashboard widget: failed devices, low batteries, open doors and windows, and
   up to four Z-Way scene buttons.

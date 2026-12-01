@@ -68,18 +68,22 @@ werden ausgelassen.
 
 ### Fernbedienungen und Szenen
 
-- Eine Z-Wave-Fernbedienung oder ein Wandschalter („switchControl“ in Z-Way): **Taste**, die den zuletzt
-  empfangenen Befehl übernimmt, und der Szenenauslöser unten.
+- Eine Z-Wave-Fernbedienung oder ein Wandschalter: **Taste**, die den zuletzt empfangenen Befehl
+  übernimmt, und der Szenenauslöser unten. Z-Way zeigt eine Fernbedienung entweder als ein Element pro
+  Taste („switchControl“, von seiner App SwitchControlGenerator angelegt) oder als ein Element für die
+  ganze Fernbedienung („sensorDiscrete“, Central Scene).
 - Eine Z-Way-Szene („toggleButton“ in Z-Way): **Szene**, ein Taster, der sie aktiviert.
 
 ## Szenenauslöser: Z-Way-Taste gedrückt
 
-Löst bei jedem Druck auf eine Fernbedienung oder einen Wandschalter aus, und bei jeder Aktivierung einer
-Z-Way-Szene, auch wenn derselbe Befehl zweimal kommt. Filter: die Taste oder Szene und der Befehl (ein,
-aus, nach oben oder unten halten oder loslassen). Variablen: der Gerätename und der Befehl.
+Löst aus, wenn eine Z-Wave-Fernbedienung oder ein Wandschalter einen Befehl sendet. Filter: die
+Fernbedienung und der Befehl (ein, aus, nach oben oder unten halten oder loslassen bei einem
+switchControl; Druck, Halten, Loslassen bei einer Central-Scene-Fernbedienung). Variablen: der
+Gerätename, der Befehl, die Tastennummer (Central Scene, sonst 0) und die Anzahl der Drücke (ein
+Doppeldruck ergibt 2).
 
-Vermeide eine Schleife: Eine Gladys-Szene, die von einer Z-Way-Szene gestartet wird, sollte nicht dieselbe
-Szene wieder aktivieren.
+Z-Way meldet nur Änderungen: Derselbe Befehl zweimal hintereinander (ein, dann wieder ein) löst einmal
+aus. Das Aktivieren einer Z-Way-Szene ändert nichts, was Z-Way meldet: Es löst also auch nicht aus.
 
 ## Szenenaktion: Z-Way-Szene aktivieren
 
@@ -115,7 +119,8 @@ wie viele Z-Way-Szenen, oder warum es fehlgeschlagen ist.
 
 - Z-Way schickt nichts von sich aus: Die Integration liest es im gewählten Intervall, eine Änderung
   erscheint also innerhalb dieser Zeit (ein Befehl von Gladys wird nach etwa 1,5 Sekunden zurückgelesen).
-- Z-Way zählt die Zeit in Sekunden: Zwei Drücke auf dieselbe Taste in derselben Sekunde zählen als einer.
+- Z-Way meldet nur Änderungen: Derselbe Befehl einer Fernbedienung zweimal hintereinander zählt einmal,
+  und zwei Drücke in derselben Sekunde zählen als einer.
 - Ein Rollladen meldet seine Bewegung nicht: Gladys bekommt seine Position, nicht „öffnet“ oder
   „schließt“.
 - Thermostatmodi von Z-Way, Energiesparmodi, Farbtemperatur und andere Sonden werden noch nicht gelesen.

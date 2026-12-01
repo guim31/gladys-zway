@@ -280,10 +280,10 @@
         "es": "Botón de Z-Way pulsado"
       },
       "description": {
-        "en": "A Z-Wave remote or wall controller sent a command, or a Z-Way scene was activated. Fires at each press, even the same one twice.",
-        "fr": "Une télécommande ou un interrupteur mural Z-Wave a envoyé une commande, ou une scène Z-Way a été activée. Se déclenche à chaque appui, même deux fois le même.",
-        "de": "Eine Z-Wave-Fernbedienung oder ein Wandschalter hat einen Befehl gesendet, oder eine Z-Way-Szene wurde aktiviert. Löst bei jedem Druck aus, auch zweimal beim gleichen.",
-        "es": "Un mando o un interruptor de pared Z-Wave ha enviado una orden, o se ha activado una escena de Z-Way. Se activa con cada pulsación, incluso dos veces la misma."
+        "en": "A Z-Wave remote or wall controller sent a command. The same command twice in a row counts once: Z-Way reports changes only.",
+        "fr": "Une télécommande ou un interrupteur mural Z-Wave a envoyé une commande. La même commande deux fois de suite compte une fois : Z-Way ne signale que les changements.",
+        "de": "Eine Z-Wave-Fernbedienung oder ein Wandschalter hat einen Befehl gesendet. Derselbe Befehl zweimal hintereinander zählt einmal: Z-Way meldet nur Änderungen.",
+        "es": "Un mando o un interruptor de pared Z-Wave ha enviado una orden. La misma orden dos veces seguidas cuenta una vez: Z-Way solo informa de los cambios."
       },
       "fields": [
         {
@@ -291,10 +291,10 @@
           "type": "select",
           "source": "devices",
           "label": {
-            "en": "Button or scene",
-            "fr": "Bouton ou scène",
-            "de": "Taste oder Szene",
-            "es": "Botón o escena"
+            "en": "Remote",
+            "fr": "Télécommande",
+            "de": "Fernbedienung",
+            "es": "Mando"
           }
         },
         {
@@ -360,6 +360,33 @@
                 "de": "Unten loslassen",
                 "es": "Soltar abajo"
               }
+            },
+            {
+              "value": "press",
+              "label": {
+                "en": "Press",
+                "fr": "Appui",
+                "de": "Druck",
+                "es": "Pulsación"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "en": "Hold",
+                "fr": "Maintien",
+                "de": "Halten",
+                "es": "Mantener"
+              }
+            },
+            {
+              "value": "release",
+              "label": {
+                "en": "Release",
+                "fr": "Relâchement",
+                "de": "Loslassen",
+                "es": "Soltar"
+              }
             }
           ]
         }
@@ -383,6 +410,26 @@
             "fr": "Commande",
             "de": "Befehl",
             "es": "Orden"
+          }
+        },
+        {
+          "key": "button",
+          "type": "number",
+          "label": {
+            "en": "Button number",
+            "fr": "Numéro du bouton",
+            "de": "Tastennummer",
+            "es": "Número del botón"
+          }
+        },
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Number of presses",
+            "fr": "Nombre d'appuis",
+            "de": "Anzahl der Drücke",
+            "es": "Número de pulsaciones"
           }
         }
       ]

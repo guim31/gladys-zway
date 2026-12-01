@@ -166,36 +166,56 @@ test('a command on a device removed from Z-Way fails with a clear message', asyn
   assert.match(JSON.stringify(ack.error), /no longer exists in Z-Way/);
 });
 
-test('presses: each new press of a remote fires the trigger, an old one never', async (t) => {
+const CENTRAL = 'ZWayVDev_zway_16-0-91-DS';
+
+test('presses: each change of a remote fires the trigger, an old one never', async (t) => {
   const world = await createWorld();
   t.after(() => world.app.stop());
-  await create(world, [REMOTE, SCENE]);
+  await create(world, [REMOTE, CENTRAL]);
   await world.hub.cycle();
-  assert.equal(world.fake.sceneEvents.length, 0, 'the press of the fixtures is old');
+  assert.equal(world.fake.sceneEvents.length, 0, 'the presses of the fixtures are old');
+  world.zway.update(REMOTE, { level: 'off' });
+  await world.hub.cycle();
+  // The same command again changes nothing in Z-Way: no event (a limit of Z-Way).
+  world.zway.update(REMOTE, { level: 'off' });
+  await world.hub.cycle();
+  world.zway.update(REMOTE, { change: 'upstart' });
+  await world.hub.cycle();
   world.zway.update(REMOTE, { level: 'on' });
   await world.hub.cycle();
-  world.zway.update(REMOTE, { level: 'on' });
+  // Central Scene: button 3 pressed twice, then button 1 held.
+  world.zway.update(CENTRAL, { state: 'press', currentScene: 3, level: '33', cnt: 2 });
   await world.hub.cycle();
-  world.zway.update(SCENE, { level: 'on' });
+  world.zway.update(CENTRAL, { state: 'hold', currentScene: 1, level: '12', cnt: 1 });
   await world.hub.cycle();
   const events = world.fake.sceneEvents.map((event) => event.data);
   assert.deepEqual(
-    events.map((data) => [data.device_name, data.command]),
+    events.map((data) => [data.device_name, data.command, data.button, data.count]),
     [
-      ['Wall Controller Button 1 (11.0.0.1)', 'on'],
-      ['Wall Controller Button 1 (11.0.0.1)', 'on'],
-      ['Code button', 'on'],
+      ['Wall Controller (11.0.0) Button', 'off', 0, 1],
+      ['Wall Controller (11.0.0) Button', 'upstart', 0, 1],
+      ['Wall Controller (11.0.0) Button', 'on', 0, 1],
+      ['WallMote Quad Control (16.0.91)', 'press', 3, 2],
+      ['WallMote Quad Control (16.0.91)', 'hold', 1, 1],
     ],
   );
   assert.equal(events[0].device, idsOf(world, REMOTE).device);
-  // The button state too, once per press (7 = ON for Gladys).
-  const remoteStates = world.fake.states.filter(
-    (state) => state.device_feature_external_id === feature(world, REMOTE, 'button'),
-  );
-  assert.deepEqual(
-    remoteStates.map((state) => state.state),
-    [7, 7],
-  );
+  // The button state too, once per press (Gladys BUTTON_STATUS).
+  const statesOf = (id) =>
+    world.fake.states
+      .filter((state) => state.device_feature_external_id === feature(world, id, 'button'))
+      .map((state) => state.state);
+  assert.deepEqual(statesOf(REMOTE), [8, 10, 7]);
+  assert.deepEqual(statesOf(CENTRAL), [2, 5]);
+});
+
+test('a Z-Way scene has no press to read: activating it fires nothing', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await create(world, [SCENE]);
+  await setValue(world, SCENE, 'push', 1);
+  await world.hub.cycle();
+  assert.equal(world.fake.sceneEvents.length, 0);
 });
 
 test('scene action: activates a Z-Way scene by name, fails in red otherwise', async (t) => {

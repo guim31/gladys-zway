@@ -12,7 +12,7 @@
 import { DEVICE_TRANSPORTS, createLogger } from '@gladysassistant/integration-sdk';
 import { buildDevice, deviceIds, zwayName } from './devices.js';
 import { ZwayClient } from './zway/client.js';
-import { BUTTON_STATUS, profileOf } from './zway/profiles.js';
+import { PRESS_COMMANDS, pressOf, profileOf } from './zway/profiles.js';
 import {
   ACTION_TEXT,
   ActionFailure,
@@ -29,9 +29,7 @@ export const WIDGET_KEY = 'zway_status';
 
 // Scene trigger keys (manifest `scene_triggers`): permanent once published.
 export const TRIGGERS = Object.freeze({ BUTTON_PRESSED: 'button_pressed' });
-// The commands a press carries: the level of a Z-Way switchControl, "on" for
-// a scene (toggleButton).
-export const PRESS_COMMANDS = Object.freeze(Object.keys(BUTTON_STATUS));
+export { PRESS_COMMANDS };
 
 // A battery at or below this level counts as low in the widget.
 export const LOW_BATTERY = 20;
@@ -87,7 +85,7 @@ export class ZwayHub {
     this.fullReadAt = 0;
     this.readAt = 0;
     this.error = null; // { kind, message } of the last failed request
-    this.pressSeen = new Map(); // Z-Way id → updateTime of the last press seen
+    this.pressSeen = new Map(); // Z-Way id → { at, metrics } of the remote last read
     this.transports = new Map();
     this.connection = null;
     this.summaryKey = null;
@@ -279,7 +277,7 @@ export class ZwayHub {
       devices.push(payload);
       if (profile.press && !this.pressSeen.has(raw.id)) {
         // An old press never fires a scene.
-        this.pressSeen.set(raw.id, raw.updateTime ?? 0);
+        this.pressSeen.set(raw.id, { at: raw.updateTime ?? 0, metrics: raw.metrics ?? {} });
       }
     }
     devices.sort((a, b) => a.name.localeCompare(b.name));
@@ -451,8 +449,8 @@ export class ZwayHub {
   }
 
   /**
-   * A press is a newer `updateTime` on a remote (switchControl) or a scene
-   * (toggleButton): Z-Way keeps the same level ("on") from one press to the next.
+   * A press is a newer `updateTime` on a remote (switchControl, or a Central
+   * Scene sensorDiscrete): never at the first reading.
    */
   async firePresses(created) {
     for (const { gladysDevice, profile, raw, features } of created) {
@@ -461,31 +459,31 @@ export class ZwayHub {
       }
       const at = Number(raw.updateTime) || 0;
       const previous = this.pressSeen.get(raw.id);
-      this.pressSeen.set(raw.id, at);
-      if (previous === undefined || at <= previous) {
+      this.pressSeen.set(raw.id, { at, metrics: raw.metrics ?? {} });
+      if (!previous || at <= previous.at) {
         continue;
       }
-      const command = String(raw.metrics?.level ?? '');
-      if (!PRESS_COMMANDS.includes(command)) {
-        logger.debug(`${raw.id}: press "${command}" ignored`);
+      const press = pressOf(raw, previous.metrics);
+      if (!press) {
+        logger.debug(`${raw.id}: change without a known press ignored`);
         continue;
       }
-      if (profile.kind === 'remote') {
-        // Gladys keeps the button state: one state per press, even the same one.
-        const [externalId] = features.keys();
-        try {
-          await this.gladys.publishStates([
-            { device_feature_external_id: externalId, state: BUTTON_STATUS[command] },
-          ]);
-        } catch (err) {
-          this.problem('states', `States refused by Gladys: ${err.message}`);
-        }
+      // Gladys keeps the button state: one state per press.
+      const [externalId] = features.keys();
+      try {
+        await this.gladys.publishStates([
+          { device_feature_external_id: externalId, state: press.status },
+        ]);
+      } catch (err) {
+        this.problem('states', `States refused by Gladys: ${err.message}`);
       }
       try {
         await this.gladys.publishSceneEvent(TRIGGERS.BUTTON_PRESSED, {
           device: gladysDevice.external_id,
           device_name: gladysDevice.name ?? zwayName(raw),
-          command,
+          command: press.command,
+          button: press.button,
+          count: press.count,
         });
         this.resolved('scene-event', 'Gladys accepts the scene events again');
       } catch (err) {

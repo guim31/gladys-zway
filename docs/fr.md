@@ -69,18 +69,23 @@ pas afficher sont laissés de côté.
 
 ### Télécommandes et scènes
 
-- Une télécommande ou un interrupteur mural Z-Wave (« switchControl » dans Z-Way) : **Bouton**, qui prend
-  la dernière commande reçue, et le déclencheur de scène ci-dessous.
+- Une télécommande ou un interrupteur mural Z-Wave : **Bouton**, qui prend la dernière commande reçue, et
+  le déclencheur de scène ci-dessous. Z-Way présente une télécommande soit en un élément par bouton
+  (« switchControl », créé par son appli SwitchControlGenerator), soit en un élément pour toute la
+  télécommande (« sensorDiscrete », Central Scene).
 - Une scène Z-Way (« toggleButton » dans Z-Way) : **Scène**, un bouton poussoir qui l'active.
 
 ## Déclencheur de scène : Bouton Z-Way appuyé
 
-Se déclenche à chaque appui sur une télécommande ou un interrupteur mural, et à chaque activation d'une
-scène Z-Way, même quand la même commande arrive deux fois. Filtres : le bouton ou la scène, et la commande
-(allumé, éteint, maintien ou relâchement vers le haut ou le bas). Variables : le nom de l'appareil et la
-commande.
+Se déclenche quand une télécommande ou un interrupteur mural Z-Wave envoie une commande. Filtres : la
+télécommande, et la commande (allumé, éteint, maintien ou relâchement vers le haut ou le bas pour un
+switchControl ; appui, maintien, relâchement pour une télécommande Central Scene). Variables : le nom de
+l'appareil, la commande, le numéro du bouton (Central Scene, 0 sinon) et le nombre d'appuis (un double
+appui donne 2).
 
-Évitez la boucle : une scène Gladys lancée par une scène Z-Way ne doit pas réactiver cette même scène.
+Z-Way ne signale que les changements : la même commande deux fois de suite (allumé, puis encore allumé)
+ne déclenche qu'une fois. L'activation d'une scène Z-Way ne change rien de ce que Z-Way signale : elle ne
+déclenche pas non plus.
 
 ## Action de scène : Activer une scène Z-Way
 
@@ -116,7 +121,8 @@ combien de scènes Z-Way, ou pourquoi elle a échoué.
 
 - Z-Way ne pousse rien : l'intégration le lit à l'intervalle choisi, un changement s'affiche donc dans ce
   délai (une commande de Gladys est relue après 1,5 seconde environ).
-- Z-Way compte le temps en secondes : deux appuis sur le même bouton dans la même seconde n'en font qu'un.
+- Z-Way ne signale que les changements : la même commande d'une télécommande deux fois de suite ne compte
+  qu'une fois, et deux appuis dans la même seconde n'en font qu'un.
 - Un volet ne signale pas son mouvement : Gladys reçoit sa position, pas « en ouverture » ou « en
   fermeture ».
 - Les modes des thermostats Z-Way, les modes d'économie d'énergie, la température de couleur et les autres

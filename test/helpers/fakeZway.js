@@ -50,11 +50,19 @@ export class FakeZway {
     return this.devices.get(id);
   }
 
-  /** Change the metrics of a device, as a Z-Wave report would. */
+  /**
+   * Change the metrics of a device, as a Z-Wave report would. Like Z-Way
+   * (VirtualDevice.set), `updateTime` moves only when a metric changes.
+   */
   update(id, metrics) {
     const device = this.devices.get(id);
+    const changed = Object.entries(metrics).some(
+      ([key, value]) => JSON.stringify(device.metrics[key]) !== JSON.stringify(value),
+    );
     Object.assign(device.metrics, metrics);
-    device.updateTime = this.tick();
+    if (changed) {
+      device.updateTime = this.tick();
+    }
   }
 
   add(device) {
@@ -133,8 +141,11 @@ export class FakeZway {
       const name = decodeURIComponent(command[2]);
       const params = Object.fromEntries(target.searchParams);
       this.commands.push({ id, command: name, params });
+      const before = JSON.stringify(device.metrics);
       this.apply(device, name, params);
-      device.updateTime = this.tick();
+      if (JSON.stringify(device.metrics) !== before) {
+        device.updateTime = this.tick();
+      }
       return json(200, null);
     }
     return json(404, null, 'Not found');

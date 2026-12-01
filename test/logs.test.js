@@ -62,7 +62,7 @@ test('a normal reading cycle writes nothing at info', async (t) => {
   for (let i = 0; i < 5; i += 1) {
     w.clock.advance(5_000);
     w.zway.update(POWER, { level: 20 + i });
-    w.zway.update(REMOTE, { level: 'off' });
+    w.zway.update(REMOTE, { level: i % 2 ? 'on' : 'off' });
     await w.hub.cycle();
   }
   assert.equal(w.fake.sceneEvents.length, 5);

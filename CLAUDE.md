@@ -297,8 +297,12 @@ documentation et sont dans `devices-zwave.json`, composé pour les tests.
 
 ## Pièges
 
-- **Appui de télécommande** (`switchControl`) ou de scène (`toggleButton`) : seul `updateTime` change, le
-  `level` reste le même ; détecté par `updateTime` plus récent, jamais à la première lecture.
+- **Z-Way ne bouge `updateTime` que si une métrique change** (`VirtualDevice.set`). Un appui de
+  télécommande se voit donc à un `updateTime` plus récent (jamais à la première lecture), mais la même
+  commande deux fois de suite n'est vue qu'une fois, et l'activation d'une scène (`toggleButton`, `level`
+  toujours `"on"`) ne se voit pas du tout. Télécommandes : `switchControl` (appli SwitchControlGenerator :
+  `on`/`off` dans `level`, `upstart`… dans `change`) et `sensorDiscrete` Central Scene (`state`
+  press/hold/release, `currentScene`, `cnt`), lus dans le code de Z-Way 5.0.1.
 - Éléments à écarter : `permanently_hidden`, `InfoWidget_*` (type `text`), `BatteryPolling_*` (batterie
   sans niveau).
 - Serrures en lecture seule par défaut (`lock_control`), règle de sécurité de Guilhem.

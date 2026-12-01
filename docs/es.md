@@ -69,18 +69,22 @@ Gladys no puede mostrar se dejan de lado.
 
 ### Mandos y escenas
 
-- Un mando o un interruptor de pared Z-Wave («switchControl» en Z-Way): **Botón**, que toma la última
-  orden recibida, y el disparador de escena de abajo.
+- Un mando o un interruptor de pared Z-Wave: **Botón**, que toma la última orden recibida, y el
+  disparador de escena de abajo. Z-Way presenta un mando como un elemento por botón («switchControl»,
+  creado por su aplicación SwitchControlGenerator) o como un elemento para todo el mando
+  («sensorDiscrete», Central Scene).
 - Una escena de Z-Way («toggleButton» en Z-Way): **Escena**, un pulsador que la activa.
 
 ## Disparador de escena: Botón de Z-Way pulsado
 
-Se activa con cada pulsación de un mando o un interruptor de pared, y cada vez que se activa una escena de
-Z-Way, incluso cuando la misma orden llega dos veces. Filtros: el botón o la escena, y la orden (encendido,
-apagado, mantener o soltar arriba o abajo). Variables: el nombre del dispositivo y la orden.
+Se activa cuando un mando o un interruptor de pared Z-Wave envía una orden. Filtros: el mando, y la orden
+(encendido, apagado, mantener o soltar arriba o abajo para un switchControl; pulsación, mantener, soltar
+para un mando Central Scene). Variables: el nombre del dispositivo, la orden, el número del botón
+(Central Scene, 0 si no) y el número de pulsaciones (una doble pulsación da 2).
 
-Evite un bucle: una escena de Gladys iniciada por una escena de Z-Way no debe volver a activar esa misma
-escena.
+Z-Way solo informa de los cambios: la misma orden dos veces seguidas (encendido y otra vez encendido) se
+activa una vez. Activar una escena de Z-Way no cambia nada de lo que Z-Way informa: tampoco activa el
+disparador.
 
 ## Acción de escena: Activar una escena de Z-Way
 
@@ -116,7 +120,8 @@ Gladys y cuántas escenas de Z-Way, o por qué ha fallado.
 
 - Z-Way no envía nada por sí mismo: la integración lo lee al intervalo elegido, por lo que un cambio
   aparece dentro de ese plazo (una orden de Gladys se vuelve a leer tras unos 1,5 segundos).
-- Z-Way cuenta el tiempo en segundos: dos pulsaciones del mismo botón en el mismo segundo cuentan como una.
+- Z-Way solo informa de los cambios: la misma orden de un mando dos veces seguidas cuenta una vez, y dos
+  pulsaciones en el mismo segundo cuentan como una.
 - Una persiana no informa de su movimiento: Gladys recibe su posición, no «abriendo» o «cerrando».
 - Los modos de los termostatos de Z-Way, los modos de ahorro de energía, la temperatura de color y otras
   sondas aún no se leen.

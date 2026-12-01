@@ -22,11 +22,11 @@ Not affiliated with Z-Wave.Me. Z-Way is a product of Z-Wave.Me; Z-Wave is a trad
   switches, sirens, dimmers, shutters, RGB controllers, binary sensors (opening, motion, water leak,
   smoke, carbon monoxide, tamper, others), temperature, humidity, illuminance, UV, CO2, pressure and
   electricity sensors, thermostat set points, door locks (read-only unless allowed), batteries, Z-Way
-  scenes (push button) and Z-Wave remotes.
+  scenes (push button) and Z-Wave remotes (switchControl and Central Scene).
 - Commands from Gladys to Z-Way; states read every 2 to 60 seconds, asking Z-Way only for the devices that
   changed (`/devices?since=`).
 - Failed Z-Wave devices (`isFailed`) shown as unreachable.
-- Scene trigger **Z-Way button pressed** (each press of a remote, each Z-Way scene activated), scene
+- Scene trigger **Z-Way button pressed** (commands of Z-Wave remotes, Central Scene included), scene
   action **Activate a Z-Way scene** (by name), and a dashboard widget (failed devices, low batteries, open
   doors and windows, scene buttons).
 - Texts and documentation in English, French, German and Spanish: [docs](docs/en.md).
@@ -54,16 +54,17 @@ interface uses:
   since the previous reading, or all of them with `structureChanged` when a device was added or removed
   (the integration then discovers again). Every 6 hours a full reading sends every value again to Gladys.
 - `GET /devices/<id>/command/<on|off|exact|up|down|stop|open|close>` sends the commands.
-- A press of a remote or a scene is a newer `updateTime` on the device: Z-Way keeps the same level from one
-  press to the next.
+- A press of a remote is a newer `updateTime` on its element (switchControl or Central Scene
+  sensorDiscrete). Z-Way moves `updateTime` only when a metric changes: the same command twice in a row
+  is seen once, and activating a Z-Way scene (toggleButton) shows nothing.
 
 Z-Way pushes nothing to an HTTP client, and the Gladys sandbox opens no port: the integration reads on a
 timer of its own, and Gladys never polls (`should_poll: false`).
 
 ## Limits
 
-- Changes show within the chosen interval; Z-Way counts time in seconds (two presses within a second
-  count as one).
+- Changes show within the chosen interval; Z-Way reports changes only (the same remote command twice in
+  a row counts once) and counts time in seconds.
 - Shutters report their position, not their movement.
 - Not read yet: thermostat modes, color temperature, sensor probes without a Gladys type (seismic,
   acceleration...), Z-Way text and camera elements.

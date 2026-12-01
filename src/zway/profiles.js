@@ -18,15 +18,84 @@ export const OPENING = Object.freeze({ OPEN: 0, CLOSED: 1 });
 export const COVER = Object.freeze({ STOP: 0, OPEN: 1, CLOSE: -1 });
 export const LOCK = Object.freeze({ UNLOCKED: 0, LOCKED: 1 });
 export const BUTTON_PUSH_PRESSED = 1;
-// BUTTON_STATUS of Gladys, for the commands of a Z-Wave remote (switchControl).
-export const BUTTON_STATUS = Object.freeze({
-  on: 7,
-  off: 8,
-  downstart: 9,
-  upstart: 10,
-  downstop: 11,
-  upstop: 11,
+// BUTTON_STATUS of Gladys (server/utils/constants.js).
+const STATUS = Object.freeze({
+  CLICK: 1,
+  DOUBLE_CLICK: 2,
+  HOLD_CLICK: 5,
+  ON: 7,
+  OFF: 8,
+  MOVE_DOWN: 9,
+  MOVE_UP: 10,
+  STOP: 11,
+  TRIPLE: 18,
+  QUADRUPLE: 19,
+  RELEASE: 20,
+  MANY: 21,
 });
+
+// The commands a press carries, and the Gladys button status of each:
+// - a Z-Wave remote seen through the SwitchControlGenerator app of Z-Way
+//   (switchControl): `on`/`off` in `level`, the dimming commands in `change`;
+// - a Central Scene remote (sensorDiscrete, probe `control`): the gesture in
+//   `state` (press, hold, release), the button in `currentScene`, the number
+//   of presses in `cnt`.
+export const PRESS_COMMANDS = Object.freeze([
+  'on',
+  'off',
+  'upstart',
+  'upstop',
+  'downstart',
+  'downstop',
+  'press',
+  'hold',
+  'release',
+]);
+
+const pressStatus = (command, count) => {
+  if (command === 'press') {
+    return (
+      [STATUS.CLICK, STATUS.DOUBLE_CLICK, STATUS.TRIPLE, STATUS.QUADRUPLE][count - 1] ?? STATUS.MANY
+    );
+  }
+  return {
+    on: STATUS.ON,
+    off: STATUS.OFF,
+    upstart: STATUS.MOVE_UP,
+    downstart: STATUS.MOVE_DOWN,
+    upstop: STATUS.STOP,
+    downstop: STATUS.STOP,
+    hold: STATUS.HOLD_CLICK,
+    release: STATUS.RELEASE,
+  }[command];
+};
+
+/**
+ * The press a changed remote reports, or null. Z-Way changes `updateTime`
+ * only when a metric changes (VirtualDevice.set): a remote that sends the
+ * same command twice in a row changes nothing the second time.
+ * @param {object} raw the device now
+ * @param {object} [before] its metrics at the previous reading
+ * @returns {{ command: string, button: number, count: number, status: number }|null}
+ */
+export function pressOf(raw, before = {}) {
+  const metrics = raw?.metrics ?? {};
+  let command;
+  let button = 0;
+  let count = 1;
+  if (raw?.deviceType === 'switchControl') {
+    command = metrics.change && metrics.change !== before.change ? metrics.change : metrics.level;
+  } else if (raw?.deviceType === 'sensorDiscrete') {
+    command = metrics.state;
+    button = num(Number(metrics.currentScene)) ?? 0;
+    count = Math.max(1, num(Number(metrics.cnt)) ?? 1);
+  }
+  command = String(command ?? '');
+  if (!PRESS_COMMANDS.includes(command)) {
+    return null;
+  }
+  return { command, button, count, status: pressStatus(command, count) };
+}
 
 const num = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const binary = (metrics) => (metrics.level === 'on' ? 1 : metrics.level === 'off' ? 0 : null);
@@ -399,9 +468,13 @@ export function profileOf(raw, { lockControl = false } = {}) {
             write: () => ({ command: 'on' }),
           },
         ],
-        press: true,
       };
+    case 'sensorDiscrete':
     case 'switchControl':
+      // A sensorDiscrete is a remote only for the Central Scene ("control") probe.
+      if (raw.deviceType === 'sensorDiscrete' && probe !== 'control') {
+        return null;
+      }
       return {
         kind: 'remote',
         features: [

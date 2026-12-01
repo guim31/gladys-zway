@@ -62,17 +62,20 @@ Elements hidden in Z-Way ("permanently hidden") and types Gladys cannot show are
 
 ### Remotes and scenes
 
-- A Z-Wave remote or wall controller (Z-Way "switchControl"): **Button**, which takes the last command
-  received, and the scene trigger below.
+- A Z-Wave remote or wall controller: **Button**, which takes the last command received, and the scene
+  trigger below. Z-Way shows a remote either as one element per button ("switchControl", made by its
+  SwitchControlGenerator app) or as one element for the whole remote ("sensorDiscrete", Central Scene).
 - A Z-Way scene (Z-Way "toggleButton"): **Scene**, a push button that activates it.
 
 ## Scene trigger: Z-Way button pressed
 
-Fires at each press of a remote or wall controller, and each time a Z-Way scene is activated, even when
-the same command comes twice. Filters: the button or scene, and the command (on, off, hold or release up
-or down). Variables: the name of the device and the command.
+Fires when a Z-Wave remote or wall controller sends a command. Filters: the remote, and the command (on,
+off, hold or release up or down for a switchControl; press, hold, release for a Central Scene remote).
+Variables: the name of the device, the command, the button number (Central Scene, 0 otherwise) and the
+number of presses (a double press gives 2).
 
-Avoid a loop: a Gladys scene started by a Z-Way scene should not activate that same scene.
+Z-Way reports changes only: the same command twice in a row (on, then on again) fires once. The
+activation of a Z-Way scene changes nothing Z-Way reports, so it fires no trigger either.
 
 ## Scene action: Activate a Z-Way scene
 
@@ -106,7 +109,8 @@ many Z-Way scenes, or why it failed.
 
 - No push from Z-Way: the integration reads it at the chosen interval, so a change shows within that delay
   (a command of Gladys is read back after about 1.5 seconds).
-- Z-Way counts time in seconds: two presses of the same button within one second count as one.
+- Z-Way reports changes only: the same command of a remote twice in a row counts once, and two
+  presses within one second count as one.
 - A shutter does not report its movement: Gladys gets its position, not "opening" or "closing".
 - Z-Way thermostat modes, energy-saving modes, color temperature and other probes are not read yet.
 - Only Z-Way on the local network: the remote access of Z-Wave.Me (find.z-wave.me) is not used.
