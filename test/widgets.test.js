@@ -1,77 +1,63 @@
+// -----------------------------------------------------------------------------
+// The dashboard widget: counts over the devices added to Gladys, scene
+// buttons, within the budget of the core (8 components, 2 texts).
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { createAll, createWorld } from './helpers/world.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const get = async (world, settings = {}) => {
+  const ack = await world.fake.widgetGet('zway_status', { settings });
+  assert.equal(ack.success, true, ack.error);
+  validateWidgetContent(ack.data.content);
+  return ack.data.content.components;
+};
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
-
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+test('counts: devices, failed, low batteries, open doors', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const [status] = await get(world);
+  const values = Object.fromEntries(status.items.map((item) => [item.label.en, item.value]));
+  assert.deepEqual(values, {
+    'Devices in Gladys': world.fake.discoveredDevices.length,
+    'Failed devices': 1,
+    'Low batteries': 1,
+    'Open doors and windows': 1,
+  });
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('scene buttons: four at most, numbered keys, confirmation; counts can be hidden', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const components = await get(world, {
+    scenes: 'Code button, Night; code button, A, B, C',
+    show_counts: false,
+  });
+  assert.equal(components.length, 4);
+  assert.deepEqual(
+    components.map((c) => [c.label, c.action.key, c.action.confirm]),
+    [
+      ['Code button', 'scene_1', true],
+      ['Night', 'scene_2', true],
+      ['A', 'scene_3', true],
+      ['B', 'scene_4', true],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const ok = await world.fake.widgetAction('zway_status', 'scene_1', { scene: 'Code button' });
+  assert.equal(ok.success, true);
+  assert.equal(ok.data.message.fr, 'Scène Z-Way « Code button » activée.');
+  const missing = await world.fake.widgetAction('zway_status', 'scene_2', { scene: 'Night' });
+  assert.equal(missing.success, false);
+  assert.ok(missing.error.fr);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
-});
-
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('not configured: a single text', async (t) => {
+  const world = await createWorld({ config: {} });
+  t.after(() => world.app.stop());
+  const components = await get(world, { scenes: 'Night' });
+  assert.equal(components.length, 1);
+  assert.equal(components[0].type, 'text');
 });

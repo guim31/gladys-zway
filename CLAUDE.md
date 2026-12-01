@@ -31,16 +31,22 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js), handlers registered before connect()
+src/app.js                        registerHandlers(gladys): every SDK handler, shared by the tests
+src/hub.js                        Z-Way: discovery, `?since=` reading timer, states, presses, commands
+src/zway/client.js                ZAutomation API client: login/session, token, devices, commands
+src/zway/http.js                  the one network function (fetch)
+src/zway/profiles.js              Z-Way deviceType/probeType → Gladys features, values and commands
+src/devices.js                    Gladys devices (one per Z-Way virtual device)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/widgets.js                    dashboard widget (manifest `widgets`)
+src/texts.js                      every text sent to Gladys, in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (same sections)
+test/                             node --test, against the SDK's fake Gladys and a fake Z-Way
+test/helpers/fakeZway.js          in-memory Z-Way: login, token, `?since=`, commands
+test/fixtures/zway/               real answers of Z-Way 5.0.1 + Z-Wave devices (see its README)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -58,7 +64,7 @@ test/                             node --test, against the SDK's fake Gladys (in
   one, `0`/`0` for a feature without a range (text, image...). A missing one
   can pass the publication on a core that does not check it, then fail when
   the user clicks "Add" (HTTP 422 `t_device_feature.min cannot be null`). The
-  SDK's fake Gladys refuses it on publication, and `test/devices.test.js`
+  SDK's fake Gladys refuses it on publication, and `test/gladys-rules.test.js`
   checks them.
 - **The container rootfs is read-only.** Write only under `/data`, the one
   writable volume. Never log tokens, passwords or API keys.
@@ -78,8 +84,9 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German and Spanish: action
+  messages, feature names, widget texts, manifest texts, and `docs/en.md`,
+  `docs/fr.md`, `docs/de.md`, `docs/es.md`, kept in sync (`test/i18n.test.js`).
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +266,39 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+---
+
+# Z-Way : ce qu'il faut savoir
+
+Faits vérifiés le 01/12/2026 contre un **vrai serveur Z-Way 5.0.1** (paquet officiel
+`z-way-5.0.1-185-gef18db78_amd64.deb`, dans un conteneur Debian 11 sans contrôleur Z-Wave, appareils
+virtuels créés par ses applis). Aucun appareil Z-Wave réel : les sondes Z-Wave (`probeType`) viennent de la
+documentation et sont dans `devices-zwave.json`, composé pour les tests.
+
+## API ZAutomation
+
+- `POST /ZAutomation/api/v1/login` `{ login, password }` → `data.sid`, renvoyé dans l'en-tête
+  `ZWAYSession` (ou le cookie). Session valable une semaine après le login ; ensuite 401 : se reconnecter
+  une fois. Mauvais mot de passe : 401 sans message.
+- **Jeton** : `Authorization: Bearer <préfixe>/<sid>` ; Z-Way prend la partie **après** la barre
+  (`AuthController.getSessionId`) et rend le jeton permanent. Un `Bearer <sid>` sans barre est refusé
+  (401) : l'intégration ajoute un préfixe quand l'utilisateur colle le sid seul. HTTP Basic marche aussi,
+  non utilisé.
+- `GET /devices?since=<updateTime>` : seulement les appareils dont `updateTime` (secondes) a changé, ou
+  **tous** avec `structureChanged: true` quand un appareil a été ajouté ou supprimé.
+- Une commande (`/devices/<id>/command/<cmd>`) répond **200 même si la commande n'existe pas** (et
+  l'applique comme `level` sur un appareil virtuel) ; 404 seulement pour un appareil inconnu.
+- `level` : `"on"`/`"off"` (binaire, RGBW, toggleButton toujours `"on"`), 0-99 (variateur, moteur ;
+  99 = tout ouvert), `"open"`/`"close"` (serrure), nombre (capteurs, consigne avec `min`/`max`).
+  Un moteur virtuel après `up` a un `level` **null**.
+- `scaleTitle` des capteurs virtuels « Code Device » peut être faux (°C sur une humidité) : la sonde
+  décide, l'échelle seulement pour l'électricité générique.
+
+## Pièges
+
+- **Appui de télécommande** (`switchControl`) ou de scène (`toggleButton`) : seul `updateTime` change, le
+  `level` reste le même ; détecté par `updateTime` plus récent, jamais à la première lecture.
+- Éléments à écarter : `permanently_hidden`, `InfoWidget_*` (type `text`), `BatteryPolling_*` (batterie
+  sans niveau).
+- Serrures en lecture seule par défaut (`lock_control`), règle de sécurité de Guilhem.

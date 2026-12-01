@@ -1,67 +1,124 @@
-# Template de démonstration
+# Z-Way
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Les appareils Z-Wave de votre contrôleur **Z-Way** (Z-Wave.Me : RaZberry, UZB, Z-Station, Wiren Board…)
+dans Gladys, en local : leurs états, leurs commandes, les appuis de vos télécommandes, vos scènes Z-Way.
 
-## Ce que vous obtenez
+**Pour ceux qui gardent leur réseau Z-Wave sur Z-Way.** Gladys pilote aussi le Z-Wave en natif, par Z-Wave
+JS UI : si vous démarrez un réseau ou êtes prêt à le migrer, l'intégration native se passe de Z-Way. Cette
+intégration lit Z-Way tel qu'il est, sans toucher à son réseau, à ses règles ni à ses scènes.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+Développée sans le matériel : vos retours sont les bienvenus. Elle a été testée face à un vrai serveur
+Z-Way 5.0.1, avec les appareils virtuels de ses applis, mais sans contrôleur Z-Wave : dites-nous comment
+elle se comporte avec vos appareils sur [GitHub](https://github.com/guim31/gladys-zway/issues). Sans lien
+avec Z-Wave.Me.
+
+## Prérequis
+
+- Un serveur Z-Way (version 3 ou plus) joignable depuis Gladys, sur son port web (8083 par défaut).
+- Un utilisateur de Z-Way qui voit les appareils à reprendre dans Gladys (`admin`, ou un utilisateur à qui
+  ces pièces sont attribuées), ou un jeton de l'interface de Z-Way.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresse de Z-Way** : l'adresse IP ou le nom du serveur Z-Way (`192.168.1.20`) ; port 8083 si aucun
+  n'est indiqué. Une adresse complète comme `http://192.168.1.20:8083` fonctionne aussi.
+- **Utilisateur** et **Mot de passe** : ceux de l'interface de Z-Way.
+- **Jeton (facultatif)** : à la place de l'utilisateur et du mot de passe. Dans l'interface de Z-Way,
+  ouvrez les réglages de votre utilisateur, rubrique des jetons, et copiez un jeton (toute la valeur
+  `xxx/yyy`). Z-Way le garde alors définitivement.
+- **Intervalle de rafraîchissement** : fréquence à laquelle Z-Way est interrogé sur les appareils qui ont
+  changé (5 secondes par défaut). Une lecture ne demande que ce qui a changé depuis la précédente : quelques
+  centaines d'octets quand rien n'a bougé.
+- **Commander les serrures depuis Gladys** : désactivé par défaut. Les serrures sont alors affichées, mais
+  ne s'ouvrent ni ne se verrouillent depuis Gladys, ses scènes ou un assistant vocal.
+- **Langue des noms de fonctionnalités** : les noms des fonctionnalités des nouveaux appareils et les
+  messages de l'intégration.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+Ouvrez ensuite l'onglet **Découverte** de l'intégration et ajoutez les appareils voulus.
 
-## Actions
+## Appareils
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Z-Way découpe chaque appareil Z-Wave en un élément par fonction (interrupteur, température, batterie…) :
+chaque élément devient un appareil Gladys, nommé comme dans Z-Way, avec sa pièce Z-Way en indication dans
+ses paramètres. Les éléments masqués dans Z-Way (« masqués définitivement ») et les types que Gladys ne sait
+pas afficher sont laissés de côté.
 
-## Scènes
+### Interrupteurs, variateurs, volets et couleurs
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+- Interrupteur : **Interrupteur** (marche/arrêt). Une sirène : **Sirène**.
+- Variateur : **Lumière** (marche/arrêt) et **Intensité lumineuse** (0-100 %).
+- Moteur de volet ou de store : **Position** (0-100 %, 100 = ouvert) et **Volet** (ouvrir, fermer,
+  arrêter).
+- Contrôleur de couleur (RVB) : **Lumière** et **Couleur**.
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+### Capteurs
 
-## Tableau de bord
+- Capteurs binaires, selon leur sonde Z-Way : **Ouverture** (porte, fenêtre), **Mouvement**, **Fuite
+  d'eau**, **Fumée**, **Monoxyde de carbone**, **Sabotage** ; tout autre capteur binaire s'affiche en
+  **Capteur**.
+- Capteurs multiniveaux : **Température**, **Humidité**, **Éclairement**, **Indice UV**, **CO2**,
+  **Pression atmosphérique**, et les compteurs électriques **Puissance**, **Énergie**, **Tension**,
+  **Courant**. Un capteur d'un autre genre (sismique, accélération…) est laissé de côté.
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+### Thermostats, serrures et batteries
+
+- Thermostat : **Consigne**, dans les limites données par Z-Way.
+- Serrure : **Serrure** (verrouillée ou non), en lecture seule sauf si vous autorisez sa commande dans la
+  configuration.
+- Niveau de batterie : **Batterie** (%).
+
+### Télécommandes et scènes
+
+- Une télécommande ou un interrupteur mural Z-Wave (« switchControl » dans Z-Way) : **Bouton**, qui prend
+  la dernière commande reçue, et le déclencheur de scène ci-dessous.
+- Une scène Z-Way (« toggleButton » dans Z-Way) : **Scène**, un bouton poussoir qui l'active.
+
+## Déclencheur de scène : Bouton Z-Way appuyé
+
+Se déclenche à chaque appui sur une télécommande ou un interrupteur mural, et à chaque activation d'une
+scène Z-Way, même quand la même commande arrive deux fois. Filtres : le bouton ou la scène, et la commande
+(allumé, éteint, maintien ou relâchement vers le haut ou le bas). Variables : le nom de l'appareil et la
+commande.
+
+Évitez la boucle : une scène Gladys lancée par une scène Z-Way ne doit pas réactiver cette même scène.
+
+## Action de scène : Activer une scène Z-Way
+
+Active une scène de Z-Way par son nom (casse et espaces ignorés), même non ajoutée à Gladys. Le nom
+accepte les variables de scène. Gladys affiche en rouge la raison d'un échec (aucune scène de ce nom, Z-Way
+injoignable).
+
+## Widget : Z-Way
+
+Décomptes sur les appareils ajoutés à Gladys : appareils, appareils en échec (Z-Way les marque ainsi
+quand ils ne répondent plus), piles faibles (20 % ou moins), portes et fenêtres ouvertes. Ses réglages
+masquent les décomptes et ajoutent jusqu'à quatre boutons qui activent des scènes Z-Way (noms séparés par
+des virgules), chacun demandant une confirmation.
+
+## Tester la connexion
+
+L'action **Tester la connexion** relit Z-Way et indique combien d'appareils il a trouvés pour Gladys et
+combien de scènes Z-Way, ou pourquoi elle a échoué.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Z-Way ne répond pas** : vérifiez l'adresse et le port (8083), et que Gladys atteint ce réseau.
+- **Z-Way a refusé l'utilisateur, le mot de passe ou le jeton** : vérifiez-les dans l'interface de Z-Way.
+  Après un mot de passe refusé, l'intégration attend une minute avant de réessayer.
+- **Un appareil manque** : Z-Way le masque à cet utilisateur, ou Gladys n'a pas de type pour lui. Relancez
+  une recherche dans l'onglet Découverte après un changement dans Z-Way ; les appareils ajoutés ou
+  supprimés sont aussi trouvés à la lecture suivante.
+- **Un appareil apparaît injoignable** : Z-Way marque l'appareil Z-Wave en échec (pas de réponse à sa
+  dernière requête) ; il revient seul quand l'appareil répond de nouveau.
+- Plus de détails dans les journaux de l'intégration avec `LOG_LEVEL=debug`.
+
+## Limites
+
+- Z-Way ne pousse rien : l'intégration le lit à l'intervalle choisi, un changement s'affiche donc dans ce
+  délai (une commande de Gladys est relue après 1,5 seconde environ).
+- Z-Way compte le temps en secondes : deux appuis sur le même bouton dans la même seconde n'en font qu'un.
+- Un volet ne signale pas son mouvement : Gladys reçoit sa position, pas « en ouverture » ou « en
+  fermeture ».
+- Les modes des thermostats Z-Way, les modes d'économie d'énergie, la température de couleur et les autres
+  sondes ne sont pas encore lus.
+- Z-Way sur le réseau local seulement : l'accès à distance de Z-Wave.Me (find.z-wave.me) n'est pas utilisé.

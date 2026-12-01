@@ -30,6 +30,12 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing in `/data`. Its configuration (the Z-Way
+address, user, password or token) is kept by Gladys and never written to the
+logs. It talks to the Z-Way server only, on the local network, over HTTP (or
+HTTPS when the address says so); it opens no port. Door locks cannot be opened
+from Gladys unless the user allows it in the configuration.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+Z-Way and its devices.

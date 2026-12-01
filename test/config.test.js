@@ -1,33 +1,36 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { DEFAULT_CONFIG, normalizeConfig, parseHostUrl } from '../src/config.js';
+import { bearerOf } from '../src/zway/client.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('the address: a bare host gets port 8083, a URL keeps its own', () => {
+  assert.equal(parseHostUrl('192.0.2.20'), 'http://192.0.2.20:8083');
+  assert.equal(parseHostUrl(' razberry.local '), 'http://razberry.local:8083');
+  assert.equal(parseHostUrl('192.0.2.20:8084'), 'http://192.0.2.20:8084');
+  assert.equal(
+    parseHostUrl('http://192.0.2.20:8083/smarthome/#/dashboard'),
+    'http://192.0.2.20:8083',
+  );
+  assert.equal(parseHostUrl('https://zway.example.org'), 'https://zway.example.org');
+  for (const bad of ['', '   ', 'ftp://x', 'http://admin:pw@192.0.2.20', null, 42]) {
+    assert.equal(parseHostUrl(bad), null, String(bad));
+  }
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('normalization: defaults, intervals, lock control', () => {
+  const config = normalizeConfig({});
+  assert.equal(config.url, null);
+  assert.equal(config.username, DEFAULT_CONFIG.username);
+  assert.equal(config.pollIntervalMs, 5000);
+  assert.equal(config.lockControl, false);
+  assert.equal(config.language, 'fr');
+  assert.equal(normalizeConfig({ poll_interval: 30 }).pollIntervalMs, 30000);
+  assert.equal(normalizeConfig({ poll_interval: '7' }).pollIntervalMs, 5000);
+  assert.equal(normalizeConfig({ lock_control: true }).lockControl, true);
+  assert.equal(normalizeConfig({ token: '  abc ' }).token, 'abc');
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('a token is sent with its prefix, or a placeholder one', () => {
+  assert.equal(bearerOf('abc'), 'gladys/abc');
+  assert.equal(bearerOf('box/abc'), 'box/abc');
 });

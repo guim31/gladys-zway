@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": 0,
+      "title": "globalRoom",
+      "user_img": "",
+      "default_img": "",
+      "img_type": "",
+      "show_background": false,
+      "main_sensors": []
+    },
+    {
+      "id": 1,
+      "title": "Living room",
+      "user_img": "",
+      "default_img": "",
+      "img_type": "",
+      "show_background": false,
+      "main_sensors": []
+    }
+  ],
+  "code": 200,
+  "message": "200 OK",
+  "error": null
+}
